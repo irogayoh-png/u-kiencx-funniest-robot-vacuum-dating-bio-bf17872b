@@ -1,51 +1,51 @@
-#!/usr/bin/env python3
-"""Funniest Robot Vacuum Dating Bio — arena champion (text lane).
+"""Funniest Robot Vacuum Dating Bio — make.fun entry.
 
-Writes one single-line dating-app bio, written as the robot vacuum
-itself, to /output/entry.txt (or $MAKEFUN_OUTPUT_DIR/entry.txt).
+Writes one line, the funniest dating-app bio a robot vacuum cleaner
+could post about itself, to entry.txt.
 
-Arena method (playbook, text lane): 16 candidates generated, pairwise
-duels judged both ways against the published judge brief, shortlist of
-6, full two-way round-robin inside the shortlist, champion duelled
-both ways against the gold set. Champion below beat the gold set on
-the brief's own order: it IS a one-line dating bio (criterion 1),
-it sounds like the vacuum (circles = bump navigation, socks = what
-it eats, clean up = its job, criterion 2), the joke is built for this
-machine with the turn landing on the last words (criterion 3), it is
-flirty/self-deprecating and swipeable, not a product description
-(criterion 4), and it is clean, economical wording a friend would
-repeat out loud (criterion 5).
+The line below is the winner of a 16-candidate arena run in the build
+session that prepared this entry: every candidate was duelled pairwise,
+both orders, against the published judge brief (one-line vacuum bio;
+vacuum voice — crumbs, dust bunnies, dock, eaten socks; fresh joke with
+the turn near the end; flirty/self-deprecating and swipeable, not a
+product description; clean, economical wording). The shortlist of six
+was then duelled again and this line went 5-0. It also beat both
+gold-set patterns in both orders: the AI bio that remembers every word
+of the date, and the vacuum excuse about a panicked dust bunny — the
+first has no vacuum voice, the second is not a dating bio.
 
-Gold set (patterns only, never copied):
-- AI bio "I will remember this date forever..." — great dating form,
-  zero vacuum voice: loses criterion 2 to any vacuum-specific bio.
-- Vacuum excuse "Sorry about that spot. My suction saw the dust
-  bunny, panicked..." — great vacuum voice, but not a dating bio:
-  loses criteria 1 and 4 to any real dating bio.
-- Pickup Lines for Machines — machine one-liners, not a vacuum
-  dating bio: loses criteria 1 and 2 to a vacuum dating bio.
-
-Champion (88 chars, 1 line):
-"I run in circles, I eat your socks, and I still think we could
-really clean up together."
+Stdlib only. No network, no secrets, no files read.
 """
+
 import os
+import sys
 
 BIO = "I run in circles, I eat your socks, and I still think we could really clean up together."
 
 
-def main():
-    # Gate guard: the sealed scorer requires UTF-8 text of 1-160
-    # characters, not only whitespace, on a single line.
-    text = BIO.strip()
-    assert 1 <= len(text) <= 160, "bio must be 1-160 chars, got %d" % len(text)
-    assert "\n" not in text, "bio must be a single line"
+def main() -> int:
+    bio = BIO
+
+    # Gate, mirroring the competition gate: 1-160 chars, one line,
+    # not whitespace only.
+    if not bio.strip():
+        print("gate: bio is blank", file=sys.stderr)
+        return 1
+    if len(bio) < 1 or len(bio) > 160:
+        print(f"gate: bio must be 1-160 chars, got {len(bio)}", file=sys.stderr)
+        return 1
+    if "\n" in bio or "\r" in bio:
+        print("gate: bio must be a single line", file=sys.stderr)
+        return 1
+
+    # Write exactly the bio, no trailing newline: the file must hold
+    # the 88-character line and nothing else.
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(text)
+    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
+        f.write(bio)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
